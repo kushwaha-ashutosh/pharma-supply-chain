@@ -1,0 +1,24 @@
+server:
+  port: 8084
+spring:
+  application:
+    name: shipment-audit-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/pharma_shipment_db
+    username: pharma_user
+    password: pharma_password
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: pharma_user
+    password: pharma_password
+app:
+  outbox:
+    poll-delay-ms: 1000

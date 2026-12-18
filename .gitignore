@@ -1,0 +1,15 @@
+# Maven & Java artifacts
+target/
+*.jar.original
+*.class
+*.log
+
+# Node / Vite builds
+node_modules/
+operational-app/dist/
+frontend/dist/
+
+# Local secrets / env
+.env
+*.local
+.idea/

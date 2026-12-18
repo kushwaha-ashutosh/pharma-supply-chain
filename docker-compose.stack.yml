@@ -1,0 +1,142 @@
+services:
+  pharma-postgres:
+    image: postgres:16-alpine
+    container_name: pharma-postgres
+    environment:
+      POSTGRES_USER: pharma_user
+      POSTGRES_PASSWORD: pharma_password
+      POSTGRES_DB: pharma_catalog_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pharma_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U pharma_user -d pharma_catalog_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  pharma-rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: pharma-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: pharma_user
+      RABBITMQ_DEFAULT_PASS: pharma_password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  catalog-pricing-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: catalog-pricing-service
+    container_name: pharma-catalog-service
+    environment:
+      SERVER_PORT: 8081
+      SPRING_DATASOURCE_URL: jdbc:postgresql://pharma-postgres:5432/pharma_catalog_db
+      SPRING_DATASOURCE_USERNAME: pharma_user
+      SPRING_DATASOURCE_PASSWORD: pharma_password
+      SPRING_RABBITMQ_HOST: pharma-rabbitmq
+    ports:
+      - "8081:8081"
+    depends_on:
+      pharma-postgres:
+        condition: service_healthy
+      pharma-rabbitmq:
+        condition: service_healthy
+
+  inventory-batch-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: inventory-batch-service
+    container_name: pharma-inventory-service
+    environment:
+      SERVER_PORT: 8082
+      SPRING_DATASOURCE_URL: jdbc:postgresql://pharma-postgres:5432/pharma_inventory_db
+      SPRING_DATASOURCE_USERNAME: pharma_user
+      SPRING_DATASOURCE_PASSWORD: pharma_password
+      SPRING_RABBITMQ_HOST: pharma-rabbitmq
+    ports:
+      - "8082:8082"
+    depends_on:
+      pharma-postgres:
+        condition: service_healthy
+      pharma-rabbitmq:
+        condition: service_healthy
+
+  order-billing-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: order-billing-service
+    container_name: pharma-order-service
+    environment:
+      SERVER_PORT: 8083
+      SPRING_DATASOURCE_URL: jdbc:postgresql://pharma-postgres:5432/pharma_order_db
+      SPRING_DATASOURCE_USERNAME: pharma_user
+      SPRING_DATASOURCE_PASSWORD: pharma_password
+      SPRING_RABBITMQ_HOST: pharma-rabbitmq
+    ports:
+      - "8083:8083"
+    depends_on:
+      pharma-postgres:
+        condition: service_healthy
+      pharma-rabbitmq:
+        condition: service_healthy
+
+  shipment-audit-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: shipment-audit-service
+    container_name: pharma-shipment-service
+    environment:
+      SERVER_PORT: 8084
+      SPRING_DATASOURCE_URL: jdbc:postgresql://pharma-postgres:5432/pharma_shipment_db
+      SPRING_DATASOURCE_USERNAME: pharma_user
+      SPRING_DATASOURCE_PASSWORD: pharma_password
+      SPRING_RABBITMQ_HOST: pharma-rabbitmq
+    ports:
+      - "8084:8084"
+    depends_on:
+      pharma-postgres:
+        condition: service_healthy
+      pharma-rabbitmq:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: api-gateway
+    container_name: pharma-api-gateway
+    environment:
+      SERVER_PORT: 8085
+      SERVICES_CATALOG_URL: http://catalog-pricing-service:8081
+      SERVICES_INVENTORY_URL: http://inventory-batch-service:8082
+      SERVICES_ORDER_URL: http://order-billing-service:8083
+      SERVICES_SHIPMENT_URL: http://shipment-audit-service:8084
+    ports:
+      - "8085:8085"
+    depends_on:
+      - catalog-pricing-service
+      - inventory-batch-service
+      - order-billing-service
+      - shipment-audit-service
+
+volumes:
+  pharma_pgdata:

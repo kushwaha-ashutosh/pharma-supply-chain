@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: pharma-postgres
+    environment:
+      POSTGRES_USER: pharma_user
+      POSTGRES_PASSWORD: pharma_password
+      POSTGRES_DB: pharma_order_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pharma_pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharma_user -d pharma_order_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4.0-management-alpine
+    container_name: pharma-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: pharma_user
+      RABBITMQ_DEFAULT_PASS: pharma_password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - pharma_rmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pharma_pg_data:
+  pharma_rmq_data:

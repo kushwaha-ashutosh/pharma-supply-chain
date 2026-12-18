@@ -1,0 +1,31 @@
+{
+    "pharmacies":  [
+                       {
+                           "availableCredit":  500000.0,
+                           "branchCode":  "BLR-01",
+                           "city":  "Bengaluru",
+                           "contactEmail":  "pharmacy.blr@medvault.local",
+                           "creditLimit":  500000.0,
+                           "id":  "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                           "kycStatus":  "VERIFIED",
+                           "legalName":  "Apex Care Pharmacy",
+                           "licenseNumber":  "KA-BLR-2026-001",
+                           "password":  "Pharmacy@123",
+                           "status":  "ACTIVE"
+                       }
+                   ],
+    "warehouses":  [
+                       {
+                           "capacityUnits":  50000,
+                           "city":  "Bengaluru",
+                           "coldChainSupported":  true,
+                           "contactEmail":  "warehouse.ops@medvault.local",
+                           "hubName":  "Bengaluru Cold-Chain Hub",
+                           "id":  "WH-BLR-COLD-01",
+                           "licenseNumber":  "KA-WH-2026-001",
+                           "password":  "Warehouse@123",
+                           "status":  "ACTIVE",
+                           "warehouseCode":  "WH-BLR-COLD-01"
+                       }
+                   ]
+}
